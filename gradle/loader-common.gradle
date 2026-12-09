@@ -1,0 +1,96 @@
+version = rootProject.mod_version
+group = rootProject.maven_group
+repositories { mavenCentral() }
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(rootProject.java_version as int)
+    withSourcesJar()
+}
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = rootProject.java_version as int
+}
+
+def loader = project.name
+def prepareSources = rootProject.tasks.named("prepare${loader.capitalize()}Sources")
+def sharedResources = rootProject.file('shared/src/main/resources')
+def versionResources = new File(rootProject.targetDirectory, 'common/src/main/resources')
+def overrides = rootProject.fileTree(versionResources).files.collect {
+    versionResources.toPath().relativize(it.toPath()).toString().replace(File.separator, '/')
+}
+sourceSets.main.java.setSrcDirs([])
+sourceSets.main.java.srcDir(prepareSources)
+sourceSets.main.resources.srcDir(rootProject.file("loaders/${loader}/src/main/resources"))
+sourceSets.main.resources.srcDir(versionResources)
+sourceSets.main.resources.srcDir(sharedResources)
+sourceSets.main.resources.exclude { details ->
+    details.file.toPath().startsWith(sharedResources.toPath()) && overrides.contains(details.path)
+}
+tasks.named('processResources') { duplicatesStrategy = DuplicatesStrategy.FAIL }
+
+ext.adventureLibraries = [
+    'net.kyori:adventure-api:4.23.0',
+    'net.kyori:adventure-text-minimessage:4.23.0',
+    'net.kyori:adventure-text-serializer-gson:4.23.0',
+    'net.kyori:adventure-key:4.23.0',
+    'net.kyori:adventure-text-serializer-commons:4.23.0',
+    'net.kyori:adventure-text-serializer-json:4.23.0',
+    'net.kyori:option:1.1.0',
+    'net.kyori:examination-api:1.3.0',
+    'net.kyori:examination-string:1.3.0'
+]
+dependencies {
+    implementation project(':core')
+    adventureLibraries.each { implementation it }
+    testImplementation platform('org.junit:junit-bom:5.13.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+def testSources = layout.buildDirectory.dir('generated/test-sources')
+def prepareTests = tasks.register('prepareTestSources') {
+    def roots = [rootProject.file('shared/src/test/java'), rootProject.file("loaders/${loader}/src/test/java")]
+    inputs.files(roots.collect { rootProject.fileTree(it) })
+    inputs.property('minecraftTarget', rootProject.minecraftTarget)
+    outputs.dir(testSources)
+    doLast {
+        delete testSources
+        roots.each { sourceRoot ->
+            rootProject.fileTree(sourceRoot).matching { include '**/*.java' }.files.each { source ->
+                def relative = sourceRoot.toPath().relativize(source.toPath()).toString()
+                def text = source.getText('UTF-8')
+                if (rootProject.minecraftTarget == '1.21.1') {
+                    text = text.replaceAll('\\bIdentifier\\b', 'ResourceLocation')
+                        .replace('Holder.direct(Items.STONE, DataComponents.COMMON_ITEM_COMPONENTS)', 'Items.STONE')
+                }
+                def destination = new File(testSources.get().asFile, relative)
+                destination.parentFile.mkdirs()
+                destination.setText(text, 'UTF-8')
+            }
+        }
+    }
+}
+sourceSets.test.java.srcDir(prepareTests)
+sourceSets.test.java.srcDir(new File(rootProject.targetDirectory, 'common/src/test/java'))
+sourceSets.test.resources.srcDir(rootProject.file('shared/src/test/resources'))
+sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
+sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
+tasks.named('test') { useJUnitPlatform() }
+base { archivesName = "additions-${rootProject.minecraftTarget}-${loader}" }
+jar { from(project(':core').sourceSets.main.output) }
+sourcesJar { from(project(':core').sourceSets.main.allJava) }
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+            artifactId = "additions-${rootProject.minecraftTarget}-${loader}"
+        }
+    }
+}
+
+processResources {
+    from(rootProject.tasks.named('prepareDropEngineSources')) {
+        include 'META-INF/LICENSE'
+        rename 'LICENSE', 'LICENSE-polysect-drop-engine'
+    }
+}

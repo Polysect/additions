@@ -1,0 +1,24 @@
+apply from: rootProject.file('gradle/loader-common.gradle')
+
+fabricApi { configureDataGeneration { client = true } }
+loom.runs.configureEach { generateRunConfig = false }
+if (rootProject.hasProperty('gameDirectory')) {
+    loom.runs.configureEach { runDir = rootProject.file(rootProject.property('gameDirectory')).absolutePath }
+}
+dependencies {
+    minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
+    if (rootProject.minecraftTarget == '1.21.1') {
+        mappings loom.officialMojangMappings()
+        modImplementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
+        modImplementation "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
+    } else {
+        implementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
+        implementation "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
+    }
+    compileOnly 'net.fabricmc:sponge-mixin:0.15.4+mixin.0.8.7'
+    adventureLibraries.each { include it }
+}
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand version: project.version }
+}

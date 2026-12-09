@@ -1,0 +1,132 @@
+import groovy.xml.XmlSlurper
+
+plugins { id 'base' }
+
+ext.minecraftTarget = providers.gradleProperty('minecraftTarget').getOrElse('26.3')
+def targetProperties = new Properties()
+file("versions/${minecraftTarget}/target.properties").withInputStream { targetProperties.load(it) }
+targetProperties.each { key, value -> ext.set(key.toString(), value) }
+ext.targetDirectory = file("versions/${minecraftTarget}")
+
+version = mod_version
+group = maven_group
+
+apply from: 'gradle/shared-sources.gradle'
+
+['fabric', 'neoforge'].each { loader ->
+    def loaderProject = project(":${loader}")
+    def remapped = loader == 'fabric' && minecraftTarget == '1.21.1'
+    def modJar = providers.provider {
+        loaderProject.tasks.named(remapped ? 'remapJar' : 'jar').get().archiveFile.get().asFile
+    }
+    def sourceJar = providers.provider {
+        loaderProject.tasks.named(remapped ? 'remapSourcesJar' : 'sourcesJar').get().archiveFile.get().asFile
+    }
+    tasks.register("collect${loader.capitalize()}Jars", Copy) {
+        dependsOn ":${loader}:build"
+        into layout.buildDirectory.dir('libs')
+        from modJar
+        from(sourceJar) { into 'sources' }
+        doFirst {
+            def expected = [modJar.get().name, sourceJar.get().name]
+            [layout.buildDirectory.dir('libs').get().asFile,
+             layout.buildDirectory.dir('libs/sources').get().asFile].each { directory ->
+                delete fileTree(directory).matching {
+                    include "additions-${minecraftTarget}-${loader}-*.jar"
+                    exclude expected
+                }
+            }
+        }
+    }
+}
+
+tasks.register('buildFabric') {
+    group = 'build'
+    description = "Builds Fabric for Minecraft ${minecraftTarget} into root build/libs"
+    dependsOn 'collectFabricJars'
+}
+tasks.register('buildNeoForge') {
+    group = 'build'
+    description = "Builds NeoForge for Minecraft ${minecraftTarget} into root build/libs"
+    dependsOn 'collectNeoforgeJars'
+}
+tasks.register('buildCurrentVersion') {
+    group = 'build'
+    description = "Builds both loaders for the selected Minecraft target (${minecraftTarget})"
+    dependsOn 'check', 'buildFabric', 'buildNeoForge'
+}
+
+def versionTasks = []
+gradle.supportedMinecraftTargets.each { target ->
+    def taskName = target
+    def previousTasks = versionTasks.toList()
+    tasks.register(taskName, GradleBuild) {
+        group = 'build'
+        description = "Builds Fabric and NeoForge for Minecraft ${target} into root build/libs"
+        dir = rootDir
+        buildName = "minecraft-${target}"
+        tasks = ['buildCurrentVersion']
+        startParameter.projectProperties = new LinkedHashMap(gradle.startParameter.projectProperties) + [minecraftTarget: target]
+        mustRunAfter previousTasks
+    }
+    versionTasks.add(taskName)
+}
+tasks.register('buildAll') {
+    group = 'build'
+    description = 'Builds every supported Minecraft version and loader into root build/libs'
+    dependsOn versionTasks
+}
+
+tasks.register('verifyProjectLayout') {
+    group = 'verification'
+    description = 'Checks target metadata and shared IDE launch configurations'
+    inputs.files(fileTree('versions') { exclude '**/build/**', '**/run/**', '**/.gradle/**' })
+    inputs.files(fileTree('.run'))
+    doLast {
+        gradle.supportedMinecraftTargets.each { target ->
+            def properties = new Properties()
+            file("versions/${target}/target.properties").withInputStream { properties.load(it) }
+            ['minecraft_version', 'loader_version', 'fabric_api_version', 'neoforge_version', 'java_version'].each { key ->
+                if (!properties.getProperty(key)) {
+                    throw new GradleException("Missing ${key} for Minecraft ${target}")
+                }
+            }
+            if (properties.minecraft_version != target) {
+                throw new GradleException("Target ${target} declares Minecraft ${properties.minecraft_version}")
+            }
+            fileTree("versions/${target}") { include '*source-overrides.txt' }.files.each { manifest ->
+                manifest.readLines('UTF-8').findAll { !it.isBlank() }.each { relative ->
+                    def canonicalRoots = ['shared', 'loaders/fabric', 'loaders/neoforge']
+                    def adapterRoots = ['common', 'fabric', 'neoforge']
+                    if (!canonicalRoots.any { file("${it}/src/main/java/${relative}").isFile() } ||
+                        !adapterRoots.any { file("versions/${target}/${it}/src/main/java/${relative}").isFile() }) {
+                        throw new GradleException("Invalid source override for ${target}: ${relative}")
+                    }
+                }
+            }
+            ['fabric', 'neoforge'].each { loader ->
+                ['build', 'client'].each { kind ->
+                    def name = "[${kind}] ${loader} ${target}"
+                    def config = new XmlSlurper().parse(file(".run/${name}.run.xml")).configuration
+                    def settings = config.ExternalSystemSettings.option
+                    def expectedTask = kind == 'client' ? ":${loader}:runClient" : "build${loader == 'fabric' ? 'Fabric' : 'NeoForge'}"
+                    if (config.@name.text() != name ||
+                        settings.find { it.@name == 'scriptParameters' }.@value.text() != "-PminecraftTarget=${target}" ||
+                        settings.find { it.@name == 'externalProjectPath' }.@value.text() != '$PROJECT_DIR$' ||
+                        settings.find { it.@name == 'taskNames' }.list.option.@value.text() != expectedTask) {
+                        throw new GradleException("Incorrect IDE configuration: ${name}")
+                    }
+                }
+            }
+        }
+        def allConfig = new XmlSlurper().parse(file('.run/[build] all versions.run.xml')).configuration
+        if (allConfig.@name.text() != '[build] all versions' ||
+            allConfig.ExternalSystemSettings.option.find { it.@name == 'taskNames' }.list.option.@value.text() != 'buildAll' ||
+            allConfig.ExternalSystemSettings.option.find { it.@name == 'scriptParameters' }.@value.text()) {
+            throw new GradleException('Incorrect all-versions IDE configuration')
+        }
+    }
+}
+
+tasks.named('check') { dependsOn ':core:check', 'verifyProjectLayout' }
+tasks.named('build') { dependsOn 'buildCurrentVersion' }

@@ -1,0 +1,6 @@
+net/zodiuss/client/render/entity/AddonProjectileEntityRenderer.java
+net/zodiuss/client/render/entity/AddonProjectileEntityRenderState.java
+net/zodiuss/client/render/armor/AddonArmorRendering.java
+net/zodiuss/additions/mixin/client/AddonHumanoidArmorLayerMixin.java
+net/zodiuss/neoforge/client/AdditionsNeoForgeClient.java
+net/zodiuss/AdditionsClient.java

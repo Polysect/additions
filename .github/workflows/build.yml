@@ -1,0 +1,31 @@
+name: build
+on: [pull_request, push]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      DROP_ENGINE_REPOSITORY: ${{ vars.DROP_ENGINE_REPOSITORY }}
+    strategy:
+      fail-fast: false
+      matrix:
+        minecraft: ['1.21.1', '26.2', '26.3']
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+      - name: validate gradle wrapper
+        uses: gradle/actions/wrapper-validation@v6
+      - name: setup jdk
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - name: make gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: build
+        run: ./gradlew -PminecraftTarget=${{ matrix.minecraft }} buildCurrentVersion
+      - name: capture build artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: additions-${{ matrix.minecraft }}
+          path: build/libs/

@@ -1,0 +1,28 @@
+pluginManagement {
+    repositories {
+        maven { name = 'Fabric'; url = 'https://maven.fabricmc.net/' }
+        maven { name = 'NeoForge'; url = 'https://maven.neoforged.net/releases' }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    plugins {
+        id 'fabric-loom' version '1.17.21'
+        id 'net.fabricmc.fabric-loom' version '1.17.21'
+        id 'net.neoforged.moddev' version '2.0.148'
+    }
+}
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'additions'
+def target = providers.gradleProperty('minecraftTarget').getOrElse('26.3')
+def supported = ['1.21.1', '26.2', '26.3']
+gradle.ext.supportedMinecraftTargets = supported
+if (!supported.contains(target)) {
+    throw new GradleException("Unsupported Minecraft target '${target}'. Choose one of ${supported.join(', ')}.")
+}
+include 'core', 'fabric', 'neoforge'
+project(':fabric').projectDir = file("versions/${target}/fabric")
+project(':neoforge').projectDir = file("versions/${target}/neoforge")

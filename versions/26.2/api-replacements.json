@@ -1,0 +1,137 @@
+[
+  {
+    "file": "shared/net/zodiuss/client/render/armor/AddonArmorRendering.java",
+    "from": "RenderTypes.trimmedArmorGlint()",
+    "to": "RenderTypes.armorEntityGlint()"
+  },
+  {
+    "file": "shared/net/zodiuss/client/render/armor/AddonArmorRendering.java",
+    "from": "RenderTypes.armorCutoutNoCull(texture), light, OverlayTexture.NO_OVERLAY, color, null, state.outlineColor);",
+    "to": "RenderTypes.armorCutoutNoCull(texture), light, OverlayTexture.NO_OVERLAY, color, null, state.outlineColor, null);"
+  },
+  {
+    "file": "shared/net/zodiuss/client/render/armor/AddonArmorRendering.java",
+    "from": "RenderTypes.armorEntityGlint(), light, OverlayTexture.NO_OVERLAY, color, null, state.outlineColor);",
+    "to": "RenderTypes.armorEntityGlint(), light, OverlayTexture.NO_OVERLAY, color, null, state.outlineColor, null);"
+  },
+  {
+    "file": "shared/net/zodiuss/client/addon/AddonPackResources.java",
+    "from": "import net.minecraft.server.packs.AbstractPackMetadataResources;",
+    "to": "import net.minecraft.server.packs.AbstractPackResources;"
+  },
+  {
+    "file": "shared/net/zodiuss/client/addon/AddonPackResources.java",
+    "from": "import net.minecraft.server.packs.PackLocationInfo;\nimport net.minecraft.server.packs.PackResources;",
+    "to": "import net.minecraft.server.packs.PackLocationInfo;"
+  },
+  {
+    "file": "shared/net/zodiuss/client/addon/AddonPackResources.java",
+    "from": "extends AbstractPackMetadataResources implements PackResources {",
+    "to": "extends AbstractPackResources {"
+  },
+  {
+    "file": "shared/net/zodiuss/client/addon/AddonRepositorySource.java",
+    "from": "import java.util.function.Consumer;\nimport java.util.stream.Stream;",
+    "to": "import java.util.function.Consumer;"
+  },
+  {
+    "file": "shared/net/zodiuss/client/addon/AddonRepositorySource.java",
+    "from": "public PackResources openMetadata(PackLocationInfo locationInfo)",
+    "to": "public PackResources openPrimary(PackLocationInfo locationInfo)"
+  },
+  {
+    "file": "shared/net/zodiuss/client/addon/AddonRepositorySource.java",
+    "from": "public Stream<PackResources> openResources(PackLocationInfo locationInfo, Pack.Metadata metadata) {\n                    return Stream.of(new AddonPackResources(locationInfo, addon));",
+    "to": "public PackResources openFull(PackLocationInfo locationInfo, Pack.Metadata metadata) {\n                    return openPrimary(locationInfo);"
+  },
+  {
+    "file": "shared/net/zodiuss/block/custom/AddonCraftingTableBlock.java",
+    "from": "package net.zodiuss.block.custom;\n",
+    "to": "package net.zodiuss.block.custom;\n\nimport com.mojang.serialization.MapCodec;\n"
+  },
+  {
+    "file": "shared/net/zodiuss/block/custom/AddonCraftingTableBlock.java",
+    "from": "public class AddonCraftingTableBlock extends CraftingTableBlock {\n",
+    "to": "public class AddonCraftingTableBlock extends CraftingTableBlock {\n    public static final MapCodec<AddonCraftingTableBlock> CODEC = simpleCodec(AddonCraftingTableBlock::new);\n"
+  },
+  {
+    "file": "shared/net/zodiuss/block/custom/AddonCraftingTableBlock.java",
+    "from": "    public AddonCraftingTableBlock(BlockBehaviour.Properties properties) {",
+    "to": "    @Override\n    public MapCodec<? extends CraftingTableBlock> codec() {\n        return CODEC;\n    }\n\n    public AddonCraftingTableBlock(BlockBehaviour.Properties properties) {"
+  },
+  {
+    "file": "shared/net/zodiuss/block/custom/AddonHorizontalFacingBlock.java",
+    "from": "package net.zodiuss.block.custom;\n",
+    "to": "package net.zodiuss.block.custom;\n\nimport com.mojang.serialization.MapCodec;\n"
+  },
+  {
+    "file": "shared/net/zodiuss/block/custom/AddonHorizontalFacingBlock.java",
+    "from": "public class AddonHorizontalFacingBlock extends HorizontalDirectionalBlock {\n",
+    "to": "public class AddonHorizontalFacingBlock extends HorizontalDirectionalBlock {\n    public static final MapCodec<AddonHorizontalFacingBlock> CODEC = simpleCodec(AddonHorizontalFacingBlock::new);\n"
+  },
+  {
+    "file": "shared/net/zodiuss/block/custom/AddonHorizontalFacingBlock.java",
+    "from": "    public AddonHorizontalFacingBlock(BlockBehaviour.Properties properties) {",
+    "to": "    @Override\n    protected MapCodec<? extends AddonHorizontalFacingBlock> codec() {\n        return CODEC;\n    }\n\n    public AddonHorizontalFacingBlock(BlockBehaviour.Properties properties) {"
+  },
+  {
+    "file": "shared/net/zodiuss/block/custom/AddonDirectionalBlock.java",
+    "from": "package net.zodiuss.block.custom;\n",
+    "to": "package net.zodiuss.block.custom;\n\nimport com.mojang.serialization.MapCodec;\n"
+  },
+  {
+    "file": "shared/net/zodiuss/block/custom/AddonDirectionalBlock.java",
+    "from": "public final class AddonDirectionalBlock extends HorizontalDirectionalBlock {\n",
+    "to": "public final class AddonDirectionalBlock extends HorizontalDirectionalBlock {\n    public static final MapCodec<AddonDirectionalBlock> CODEC = simpleCodec(AddonDirectionalBlock::new);\n"
+  },
+  {
+    "file": "shared/net/zodiuss/block/custom/AddonDirectionalBlock.java",
+    "from": "    public AddonDirectionalBlock(BlockBehaviour.Properties properties) {",
+    "to": "    @Override\n    protected MapCodec<? extends AddonDirectionalBlock> codec() {\n        return CODEC;\n    }\n\n    public AddonDirectionalBlock(BlockBehaviour.Properties properties) {"
+  },
+  {
+    "file": "shared/net/zodiuss/block/custom/AddonFurnaceBlock.java",
+    "from": "package net.zodiuss.block.custom;\n",
+    "to": "package net.zodiuss.block.custom;\n\nimport com.mojang.serialization.MapCodec;\n"
+  },
+  {
+    "file": "shared/net/zodiuss/block/custom/AddonFurnaceBlock.java",
+    "from": "public class AddonFurnaceBlock extends AbstractFurnaceBlock {\n",
+    "to": "public class AddonFurnaceBlock extends AbstractFurnaceBlock {\n    public static final MapCodec<AddonFurnaceBlock> CODEC = simpleCodec(AddonFurnaceBlock::new);\n"
+  },
+  {
+    "file": "shared/net/zodiuss/block/custom/AddonFurnaceBlock.java",
+    "from": "    public AddonFurnaceBlock(BlockBehaviour.Properties properties) {",
+    "to": "    @Override\n    protected MapCodec<? extends AbstractFurnaceBlock> codec() {\n        return CODEC;\n    }\n\n    public AddonFurnaceBlock(BlockBehaviour.Properties properties) {"
+  },
+  {
+    "file": "shared/net/zodiuss/client/render/entity/AddonProjectileEntityRenderer.java",
+    "from": "poseStack.rotate(Axis.YP.rotation(state.ageInTicks * 0.15F));",
+    "to": "poseStack.mulPose(Axis.YP.rotation(state.ageInTicks * 0.15F));"
+  },
+  {
+    "file": "shared/net/zodiuss/client/render/entity/AddonProjectileEntityRenderer.java",
+    "from": "poseStack.rotate(camera.orientation);",
+    "to": "poseStack.mulPose(camera.orientation);"
+  },
+  {
+    "file": "shared/net/zodiuss/additions/mixin/ServerGamePacketListenerImplMixin.java",
+    "from": "packet.hand()",
+    "to": "packet.getHand()"
+  },
+  {
+    "file": "shared/net/zodiuss/additions/mixin/ServerGamePacketListenerImplMixin.java",
+    "from": "packet.hitResult()",
+    "to": "packet.getHitResult()"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/item/AddonItemProperties.java",
+    "from": "import net.minecraft.world.item.component.BlockTransformers;\nimport net.minecraft.world.item.component.ItemAttributeModifiers;",
+    "to": "import net.minecraft.world.item.component.ItemAttributeModifiers;"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/item/AddonItemProperties.java",
+    "from": "        properties.component(DataComponents.TOOL, tool);\n        switch (definition.type()) {\n            case AXE -> properties.delayedHolderComponent(DataComponents.BLOCK_TRANSFORMER, BlockTransformers.AXE);\n            case HOE -> properties.delayedHolderComponent(DataComponents.BLOCK_TRANSFORMER, BlockTransformers.HOE);\n            case SHOVEL -> properties.delayedHolderComponent(DataComponents.BLOCK_TRANSFORMER, BlockTransformers.SHOVEL);\n            default -> {\n            }\n        }",
+    "to": "        properties.component(DataComponents.TOOL, tool);"
+  }
+]

@@ -1,0 +1,4 @@
+net/zodiuss/addon/item/AddonItemProperties.java
+net/zodiuss/additions/mixin/ServerGamePacketListenerImplMixin.java
+net/zodiuss/additions/mixin/PlayerMixin.java
+net/zodiuss/addon/recipe/AddonRecipes.java

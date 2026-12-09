@@ -1,0 +1,33 @@
+apply from: rootProject.file('gradle/loader-common.gradle')
+
+neoForge {
+    version = rootProject.neoforge_version
+    runs {
+        client { client() }
+        server { server(); programArgument '--nogui' }
+        data {
+            clientData()
+            programArguments.addAll '--mod', 'additions', '--all', '--output', file('src/generated/resources/').absolutePath,
+                '--existing', rootProject.file('shared/src/main/resources').absolutePath
+        }
+        configureEach {
+            disableIdeRun()
+            if (rootProject.hasProperty('gameDirectory')) {
+                gameDirectory = rootProject.file(rootProject.property('gameDirectory'))
+            }
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'additions'
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+    mods { additions { sourceSet(sourceSets.main) } }
+    unitTest {
+        enable()
+        testedMod = mods.additions
+    }
+}
+dependencies { adventureLibraries.each { jarJar it } }
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/neoforge.mods.toml') { expand version: project.version }
+}

@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "net.zodiuss.additions.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ExampleMixin", "AbstractFurnaceBlockEntityMixin", "PlayerMixin", "ServerPlayerMixin",
+    "PackRepositoryMixin", "HoeItemAccess", "ShovelItemAccess", "AxeItemAccess"
+  ],
+  "client": [
+    "client.ItemInHandRendererMixin", "client.AddonCustomCubeRenderMixin", "client.AddonHumanoidArmorLayerMixin", "client.LocalPlayerMixin"
+  ],
+  "injectors": {"defaultRequire": 1},
+  "overwrites": {"requireAnnotations": true}
+}

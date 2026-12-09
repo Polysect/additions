@@ -1,0 +1,141 @@
+import groovy.json.JsonSlurper
+
+// Compile the engine in the consumer's Minecraft mappings and private namespace.
+def engineCheckout = providers.gradleProperty('dropEngineCheckout')
+    .map { file(it) }.getOrElse(file('../drop-engine'))
+def engineRepository = providers.gradleProperty('dropEngineRepository')
+    .orElse(providers.environmentVariable('DROP_ENGINE_REPOSITORY'))
+    .filter { !it.isBlank() }
+def localEngine = !engineRepository.present || providers.gradleProperty('dropEngineCheckout').present
+def engineSources = layout.buildDirectory.dir('generated/drop-engine')
+def unpackEngine = tasks.register('prepareDropEngineSources', Sync) {
+    into(engineSources)
+}
+if (localEngine) {
+    unpackEngine.configure {
+        from(new File(engineCheckout, 'src/main/java'))
+        from(new File(engineCheckout, 'src/platform')) { into('platform') }
+        from(new File(engineCheckout, 'LICENSE')) { into('META-INF') }
+    }
+} else {
+    repositories {
+        maven {
+            url = uri(engineRepository.get())
+            content { includeModule('net.polysect', 'drop-engine-sources') }
+        }
+    }
+    def bundle = configurations.create('dropEngineBundle') {
+        canBeConsumed = false
+        transitive = false
+    }
+    dependencies.add(bundle.name, 'net.polysect:drop-engine-sources:0.3.0@zip')
+    unpackEngine.configure { from { zipTree(bundle.singleFile) } }
+}
+
+['fabric', 'neoforge'].each { loader ->
+    def output = layout.buildDirectory.dir("generated/sources/${minecraftTarget}/${loader}")
+    def rulesFiles = fileTree(targetDirectory) { include '*replacements.json' }
+    def sourceRoots = [
+        shared: file('shared/src/main/java'),
+        (loader): file("loaders/${loader}/src/main/java")
+    ]
+    def adapterRoots = [new File(targetDirectory, 'common/src/main/java'), new File(targetDirectory, "${loader}/src/main/java")]
+    tasks.register("prepare${loader.capitalize()}Sources") {
+        dependsOn(unpackEngine)
+        inputs.dir(engineSources)
+        inputs.property('dropEngineSource', localEngine ? engineCheckout.absolutePath : engineRepository.get())
+        inputs.dir(sourceRoots.shared)
+        inputs.dir(sourceRoots[loader])
+        inputs.files(adapterRoots.collect { fileTree(it) })
+        inputs.files(rulesFiles)
+        inputs.files(fileTree(targetDirectory) { include '*source-overrides.txt' })
+        inputs.property('minecraftTarget', minecraftTarget)
+        outputs.dir(output)
+        doLast {
+            def destination = output.get().asFile
+            delete destination
+            destination.mkdirs()
+            def rules = rulesFiles.files.sort().collectMany { new JsonSlurper().parse(it) }.findAll {
+                it.file.startsWith('shared/') || it.file.startsWith("${loader}/")
+            }
+            if (localEngine && !new File(engineCheckout, 'src/main/java/net/polysect/dropengine/DropEngine.java').isFile()) {
+                throw new GradleException("Drop engine sources are missing from $engineCheckout. Clone drop-engine beside this repo or set -PdropEngineRepository or -PdropEngineCheckout.")
+            }
+            def engineRoot = engineSources.get().asFile
+            def enginePackage = 'net.zodiuss.additions.internal.dropengine'
+            def engineJava = new File(engineRoot, 'net/polysect/dropengine')
+            if (!new File(engineJava, 'DropEngine.java').isFile()) {
+                throw new GradleException("The drop-engine source bundle is missing DropEngine.java.")
+            }
+            def platform = minecraftTarget == '1.21.1' ? '1.21.1' : 'modern'
+            def platformJava = new File(engineRoot, "platform/${platform}/net/polysect/dropengine")
+            if (!new File(platformJava, 'ItemDataPlatform.java').isFile()) {
+                throw new GradleException("The drop-engine source bundle is missing its ${platform} item-data adapter.")
+            }
+            [engineJava, platformJava].each { sourceRoot ->
+                fileTree(sourceRoot).matching { include '**/*.java' }.files.each { source ->
+                    def relative = sourceRoot.toPath().relativize(source.toPath()).toString()
+                    def target = new File(destination, enginePackage.replace('.', '/') + '/' + relative)
+                    target.parentFile.mkdirs()
+                    def text = source.getText('UTF-8').replace('net.polysect.dropengine', enginePackage)
+                    if (minecraftTarget == '1.21.1') {
+                        text = text.replaceAll('\\bIdentifier\\b', 'ResourceLocation')
+                    }
+                    target.setText(text, 'UTF-8')
+                }
+            }
+            def consumed = [] as Set
+            def written = [] as Set
+            def adapterSources = adapterRoots.collectMany { adapterRoot ->
+                fileTree(adapterRoot).matching { include '**/*.java' }.files.collect { source ->
+                    [relative: adapterRoot.toPath().relativize(source.toPath()).toString().replace(File.separator, '/'), source: source]
+                }
+            }
+            def adapterPaths = adapterSources.collect { it.relative } as Set
+            def declaredOverrides = fileTree(targetDirectory) { include '*source-overrides.txt' }.files.collectMany {
+                it.readLines('UTF-8').findAll { !it.isBlank() }
+            } as Set
+            sourceRoots.each { scope, sourceRoot ->
+                fileTree(sourceRoot).matching { include '**/*.java' }.files.sort().each { source ->
+                    def relative = sourceRoot.toPath().relativize(source.toPath()).toString().replace(File.separator, '/')
+                    if (declaredOverrides.contains(relative)) {
+                        if (!adapterPaths.contains(relative)) {
+                            throw new GradleException("Missing ${loader} version adapter for ${relative} in ${minecraftTarget}")
+                        }
+                        return
+                    }
+                    def text = source.getText('UTF-8')
+                    if (minecraftTarget == '1.21.1') {
+                        text = text.replaceAll('\\bIdentifier\\b', 'ResourceLocation')
+                    }
+                    rules.findAll { it.file == "${scope}/${relative}" }.each { rule ->
+                        int count = text.count(rule.from as String)
+                        if (count != 1) {
+                            throw new GradleException("Compatibility edit for ${minecraftTarget}/${rule.file} matched ${count} times; expected 1. Update its API adapter after changing shared code. Fragment: ${rule.from}")
+                        }
+                        text = text.replace(rule.from as String, rule.to as String)
+                        consumed.add(rule)
+                    }
+                    if (!written.add(relative)) {
+                        throw new GradleException("Duplicate shared source: ${relative}")
+                    }
+                    def target = new File(destination, relative)
+                    target.parentFile.mkdirs()
+                    target.setText(text, 'UTF-8')
+                }
+            }
+            if (consumed.size() != rules.size()) {
+                throw new GradleException("Unused API compatibility edits for ${minecraftTarget}/${loader}; a shared source was removed or renamed.")
+            }
+            adapterSources.each { adapter ->
+                def relative = adapter.relative
+                if (!written.add(relative)) {
+                    throw new GradleException("Adapter duplicates shared source: ${relative}")
+                }
+                def target = new File(destination, relative)
+                target.parentFile.mkdirs()
+                target.setText(adapter.source.getText('UTF-8'), 'UTF-8')
+            }
+        }
+    }
+}

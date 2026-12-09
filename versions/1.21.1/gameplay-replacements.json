@@ -1,0 +1,482 @@
+[
+  {
+    "file": "shared/net/zodiuss/addon/item/AdditionsItemDefinition.java",
+    "from": "import net.minecraft.world.item.ToolMaterial;",
+    "to": "import net.zodiuss.platform.LegacyToolMaterial;"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/item/AdditionsItemDefinition.java",
+    "from": "        ToolMaterial tier,",
+    "to": "        LegacyToolMaterial tier,"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/item/AdditionsItemDefinition.java",
+    "from": "            ToolMaterial tier = parseTier(json, type);",
+    "to": "            LegacyToolMaterial tier = parseTier(json, type);"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/item/AdditionsItemDefinition.java",
+    "from": "    private static ToolMaterial parseTier(JsonObject json, ItemType type) throws IOException {",
+    "to": "    private static LegacyToolMaterial parseTier(JsonObject json, ItemType type) throws IOException {"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/item/AdditionsItemDefinition.java",
+    "from": "            case \"wood\", \"wooden\" -> ToolMaterial.WOOD;",
+    "to": "            case \"wood\", \"wooden\" -> LegacyToolMaterial.WOOD;"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/item/AdditionsItemDefinition.java",
+    "from": "            case \"stone\" -> ToolMaterial.STONE;",
+    "to": "            case \"stone\" -> LegacyToolMaterial.STONE;"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/item/AdditionsItemDefinition.java",
+    "from": "            case \"copper\" -> ToolMaterial.COPPER;",
+    "to": "            case \"copper\" -> LegacyToolMaterial.COPPER;"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/item/AdditionsItemDefinition.java",
+    "from": "            case \"iron\" -> ToolMaterial.IRON;",
+    "to": "            case \"iron\" -> LegacyToolMaterial.IRON;"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/item/AdditionsItemDefinition.java",
+    "from": "            case \"gold\", \"golden\" -> ToolMaterial.GOLD;",
+    "to": "            case \"gold\", \"golden\" -> LegacyToolMaterial.GOLD;"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/item/AdditionsItemDefinition.java",
+    "from": "            case \"diamond\" -> ToolMaterial.DIAMOND;",
+    "to": "            case \"diamond\" -> LegacyToolMaterial.DIAMOND;"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/item/AdditionsItemDefinition.java",
+    "from": "            case \"netherite\" -> ToolMaterial.NETHERITE;",
+    "to": "            case \"netherite\" -> LegacyToolMaterial.NETHERITE;"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonItems.java",
+    "from": "        Item item = new Item(new Item.Properties().setId(itemKey));",
+    "to": "        Item item = new Item(new Item.Properties());"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonItems.java",
+    "from": "        return new Item.Properties().setId(itemKey);",
+    "to": "        return new Item.Properties();"
+  },
+  {
+    "file": "shared/net/zodiuss/block/AddonBlocks.java",
+    "from": "                .setId(ResourceKey.create(Registries.BLOCK, blockId))\n                .strength(definition.hardness(), definition.blastResistance())",
+    "to": "                .strength(definition.hardness(), definition.blastResistance())"
+  },
+  {
+    "file": "shared/net/zodiuss/block/AddonBlocks.java",
+    "from": "new Item.Properties()\n                .useBlockDescriptionPrefix()\n                .setId(ResourceKey.create(Registries.ITEM, blockId));",
+    "to": "new Item.Properties();"
+  },
+  {
+    "file": "shared/net/zodiuss/block/AddonBlocks.java",
+    "from": "                .setId(ResourceKey.create(Registries.BLOCK, blockId))\n                .strength(1.5F)",
+    "to": "                .strength(1.5F)"
+  },
+  {
+    "file": "shared/net/zodiuss/block/AddonBlocks.java",
+    "from": "new Item.Properties()\n                        .useBlockDescriptionPrefix()\n                        .setId(ResourceKey.create(Registries.ITEM, blockId)))",
+    "to": "new Item.Properties())"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonLauncherItem.java",
+    "from": "import net.minecraft.world.item.ItemUseAnimation;",
+    "to": "import net.minecraft.world.item.UseAnim;\nimport net.minecraft.world.InteractionResultHolder;"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonLauncherItem.java",
+    "from": "public ItemUseAnimation getUseAnimation(ItemStack stack) {\n        return ItemUseAnimation.BOW;",
+    "to": "public UseAnim getUseAnimation(ItemStack stack) {\n        return UseAnim.BOW;"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonLauncherItem.java",
+    "from": "public InteractionResult use(Level level, Player player, InteractionHand hand)",
+    "to": "public net.minecraft.world.InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand)"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonLauncherItem.java",
+    "from": "        return InteractionResult.CONSUME;\n    }\n\n    @Override",
+    "to": "        return net.minecraft.world.InteractionResultHolder.consume(player.getItemInHand(hand));\n    }\n\n    @Override"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonThrowableItem.java",
+    "from": "public InteractionResult use(Level level, Player player, InteractionHand hand)",
+    "to": "public net.minecraft.world.InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand)"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonThrowableItem.java",
+    "from": "if (!(level instanceof ServerLevel serverLevel)) {\n            return InteractionResult.SUCCESS;",
+    "to": "if (!(level instanceof ServerLevel serverLevel)) {\n            return net.minecraft.world.InteractionResultHolder.success(stack);"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonThrowableItem.java",
+    "from": "        return InteractionResult.SUCCESS;\n    }",
+    "to": "        return net.minecraft.world.InteractionResultHolder.success(stack);\n    }"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonActionItem.java",
+    "from": "public InteractionResult use(Level level, Player player, InteractionHand hand)",
+    "to": "public net.minecraft.world.InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand)"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonActionItem.java",
+    "from": "        return InteractionResult.CONSUME;\n    }\n\n    @Override",
+    "to": "        return net.minecraft.world.InteractionResultHolder.consume(player.getItemInHand(hand));\n    }\n\n    @Override"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonLauncherItem.java",
+    "from": "public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int remainingTime)",
+    "to": "public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int remainingTime)"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonLauncherItem.java",
+    "from": "if (!(entity instanceof Player player)) {\n            return false;",
+    "to": "if (!(entity instanceof Player player)) {\n            return;"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonLauncherItem.java",
+    "from": "if (power < 0.1F) {\n            return false;",
+    "to": "if (power < 0.1F) {\n            return;"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonLauncherItem.java",
+    "from": "        return true;\n    }",
+    "to": "    }"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonLauncherItem.java",
+    "from": "            Projectile.spawnProjectile(\n                    projectileEntity,\n                    level,\n                    ItemStack.EMPTY,\n                    entity -> this.shootProjectile(player, entity, projectileIndex, velocity, uncertainty, projectileAngle, null)\n            );",
+    "to": "            this.shootProjectile(player, projectileEntity, projectileIndex, velocity, uncertainty, projectileAngle, null);\n            level.addFreshEntity(projectileEntity);"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonThrowableItem.java",
+    "from": "        Projectile.spawnProjectile(\n                projectileEntity,\n                serverLevel,\n                ItemStack.EMPTY,\n                entity -> entity.shootFromRotation(\n                        player,\n                        player.getXRot(),\n                        player.getYRot(),\n                        0.0F,\n                        this.projectile.speed(),\n                        this.projectile.spread()\n                )\n        );",
+    "to": "        projectileEntity.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, this.projectile.speed(), this.projectile.spread());\n        serverLevel.addFreshEntity(projectileEntity);"
+  },
+  {
+    "file": "shared/net/zodiuss/entity/AddonProjectileEntity.java",
+    "from": "import net.minecraft.world.level.storage.ValueInput;\nimport net.minecraft.world.level.storage.ValueOutput;",
+    "to": "import net.minecraft.nbt.CompoundTag;"
+  },
+  {
+    "file": "shared/net/zodiuss/entity/AddonProjectileEntity.java",
+    "from": "protected void addAdditionalSaveData(ValueOutput output)",
+    "to": "protected void addAdditionalSaveData(CompoundTag output)"
+  },
+  {
+    "file": "shared/net/zodiuss/entity/AddonProjectileEntity.java",
+    "from": "protected void readAdditionalSaveData(ValueInput input)",
+    "to": "protected void readAdditionalSaveData(CompoundTag input)"
+  },
+  {
+    "file": "shared/net/zodiuss/entity/AddonProjectileEntity.java",
+    "from": "input.getStringOr(\"Texture\", \"\")",
+    "to": "input.getString(\"Texture\")"
+  },
+  {
+    "file": "shared/net/zodiuss/entity/AddonProjectileEntity.java",
+    "from": "input.getStringOr(\"SourceItemId\", \"\")",
+    "to": "input.getString(\"SourceItemId\")"
+  },
+  {
+    "file": "shared/net/zodiuss/entity/AddonProjectileEntity.java",
+    "from": "input.getFloatOr(\"Drag\", ProjectileDefinition.DEFAULT_DRAG)",
+    "to": "input.contains(\"Drag\", 99) ? input.getFloat(\"Drag\") : ProjectileDefinition.DEFAULT_DRAG"
+  },
+  {
+    "file": "shared/net/zodiuss/entity/AddonProjectileEntity.java",
+    "from": "input.getFloatOr(\"Damage\", ProjectileDefinition.DEFAULT_DAMAGE)",
+    "to": "input.contains(\"Damage\", 99) ? input.getFloat(\"Damage\") : ProjectileDefinition.DEFAULT_DAMAGE"
+  },
+  {
+    "file": "shared/net/zodiuss/entity/AddonProjectileEntity.java",
+    "from": "    @Override\n    protected float getAirDrag() {\n        return this.airDrag;\n    }",
+    "to": "    @Override\n    public void tick() {\n        super.tick();\n        if (!this.isInWater()) {\n            double gravity = this.getGravity();\n            this.setDeltaMovement(this.getDeltaMovement().add(0.0, gravity, 0.0).scale(this.airDrag / 0.99F).add(0.0, -gravity, 0.0));\n        }\n    }"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/action/runtime/ActionExecutor.java",
+    "from": "import net.minecraft.world.level.gamerules.GameRules;",
+    "to": "import net.minecraft.world.level.GameRules;"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/action/structure/AddonStructurePlacer.java",
+    "from": "class BlockModeProcessor implements StructureProcessor",
+    "to": "class BlockModeProcessor extends StructureProcessor"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/action/structure/AddonStructurePlacer.java",
+    "from": "                BlockPos templateRelativePos,",
+    "to": "                StructureTemplate.StructureBlockInfo templateRelativePos,"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/action/structure/AddonStructurePlacer.java",
+    "from": "public MapCodec<? extends StructureProcessor> codec() {\n            return NopProcessor.MAP_CODEC;",
+    "to": "protected net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType<?> getType() {\n            return net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType.NOP;"
+  },
+  {
+    "file": "shared/net/zodiuss/entity/ModEntityTypes.java",
+    "from": "                            .build(ADDON_PROJECTILE_KEY)",
+    "to": "                            .build(ADDON_PROJECTILE_KEY.location().toString())"
+  },
+  {
+    "file": "shared/net/zodiuss/entity/ModEntityTypes.java",
+    "from": "                .build(ADDON_PROJECTILE_KEY);",
+    "to": "                .build(ADDON_PROJECTILE_KEY.location().toString());"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonItems.java",
+    "from": "            case HOE, AXE, SHOVEL -> new AddonSpecialToolItem(properties, definition.type());",
+    "to": "            case ARMOR -> new LegacyArmorItem(properties, definition.armor());\n            case SPEAR -> new LegacySpearItem(properties, definition.tier());\n            case SWORD, PICKAXE, AXE, SHOVEL, HOE, MULTITOOL -> new LegacyToolItem(properties, definition.tier(), definition.type());"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonActionItem.java",
+    "from": "import net.minecraft.world.item.component.UseCooldown;",
+    "to": "import net.minecraft.world.item.component.CustomData;"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonActionItem.java",
+    "from": "player.getCooldowns().isOnCooldown(stack)",
+    "to": "player.getCooldowns().isOnCooldown(stack.getItem())"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonActionItem.java",
+    "from": "        UseCooldown cooldown = stack.get(net.minecraft.core.component.DataComponents.USE_COOLDOWN);\n        if (cooldown != null && cooldown.seconds() > 0.0F) {\n            player.getCooldowns().addCooldown(stack, Math.max(1, (int) Math.ceil(cooldown.seconds() * 20.0F)));\n        }",
+    "to": "        net.zodiuss.addon.AddonRegistry.getItemDefinition(stack.getItem()).ifPresent(definition -> {\n            if (definition.cooldown() != null && definition.cooldown() > 0.0F) {\n                player.getCooldowns().addCooldown(stack.getItem(), Math.max(1, (int) Math.ceil(definition.cooldown() * 20.0F)));\n            }\n        });"
+  },
+  {
+    "file": "shared/net/zodiuss/block/entity/ModBlockEntities.java",
+    "from": "() -> new BlockEntityType<>(AddonFurnaceBlockEntity::new, Set.copyOf(furnaceBlocks))",
+    "to": "() -> BlockEntityType.Builder.of(AddonFurnaceBlockEntity::new, furnaceBlocks.toArray(Block[]::new)).build(null)"
+  },
+  {
+    "file": "shared/net/zodiuss/block/entity/ModBlockEntities.java",
+    "from": "BlockEntityType<AddonFurnaceBlockEntity> type = new BlockEntityType<>(AddonFurnaceBlockEntity::new, Set.copyOf(furnaceBlocks))",
+    "to": "BlockEntityType<AddonFurnaceBlockEntity> type = BlockEntityType.Builder.of(AddonFurnaceBlockEntity::new, furnaceBlocks.toArray(Block[]::new)).build(null)"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/item/ArmorPieceType.java",
+    "from": "import net.minecraft.world.item.equipment.ArmorType;",
+    "to": "import net.minecraft.world.item.ArmorItem.Type;"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/item/ArmorPieceType.java",
+    "from": "    HELMET(ArmorType.HELMET),",
+    "to": "    HELMET(Type.HELMET),"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/item/ArmorPieceType.java",
+    "from": "    CHESTPLATE(ArmorType.CHESTPLATE),",
+    "to": "    CHESTPLATE(Type.CHESTPLATE),"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/item/ArmorPieceType.java",
+    "from": "    LEGGINGS(ArmorType.LEGGINGS),",
+    "to": "    LEGGINGS(Type.LEGGINGS),"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/item/ArmorPieceType.java",
+    "from": "    BOOTS(ArmorType.BOOTS);",
+    "to": "    BOOTS(Type.BOOTS);"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/item/ArmorPieceType.java",
+    "from": "    private final ArmorType vanillaType;",
+    "to": "    private final Type vanillaType;"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/item/ArmorPieceType.java",
+    "from": "    ArmorPieceType(ArmorType vanillaType) {",
+    "to": "    ArmorPieceType(Type vanillaType) {"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/item/ArmorPieceType.java",
+    "from": "    public ArmorType vanillaType() {",
+    "to": "    public Type vanillaType() {"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonItems.java",
+    "from": "baseProperties(itemKey).stacksTo(definition.stackSize()).enchantable(1)",
+    "to": "baseProperties(itemKey).stacksTo(definition.stackSize())"
+  },
+  {
+    "file": "shared/net/zodiuss/entity/ModEntityTypes.java",
+    "from": "                            .noLootTable()\n                            .sized(0.25F, 0.25F)",
+    "to": "                            .sized(0.25F, 0.25F)"
+  },
+  {
+    "file": "shared/net/zodiuss/entity/ModEntityTypes.java",
+    "from": "                .noLootTable()\n                .sized(0.25F, 0.25F)",
+    "to": "                .sized(0.25F, 0.25F)"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/action/runtime/ActionExecutor.java",
+    "from": "return level.dimension().identifier().toString();",
+    "to": "return level.dimension().location().toString();"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/action/runtime/ActionExecutor.java",
+    "from": "                context.level().dimension().identifier(),",
+    "to": "                context.level().dimension().location(),"
+  },
+  {
+    "file": "shared/net/zodiuss/creative/AddonCreativeTabs.java",
+    "from": "        RegistryHelper.registerTab(tabKey.identifier(), creativeTab);",
+    "to": "        RegistryHelper.registerTab(tabKey.location(), creativeTab);"
+  },
+  {
+    "file": "shared/net/zodiuss/creative/AddonCreativeTabs.java",
+    "from": "                tabKey.identifier(),",
+    "to": "                tabKey.location(),"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/action/runtime/ActionExecutor.java",
+    "from": "return level.getGameRules().get(GameRules.TNT_EXPLODES);",
+    "to": "return true;"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/action/structure/AddonStructureRegistry.java",
+    "from": "HolderGetter<Block> blockLookup = BuiltInRegistries.BLOCK;",
+    "to": "HolderGetter<Block> blockLookup = BuiltInRegistries.BLOCK.asLookup();"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/action/structure/AddonStructurePlacer.java",
+    "from": "BuiltInRegistries.BLOCK.getValue(ResourceLocation.parse(blockIdWithMode))",
+    "to": "BuiltInRegistries.BLOCK.get(ResourceLocation.parse(blockIdWithMode))"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/block/AddonBlockSounds.java",
+    "from": "BuiltInRegistries.SOUND_EVENT.getValue(identifier)",
+    "to": "BuiltInRegistries.SOUND_EVENT.get(identifier)"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/item/AddonItemStacks.java",
+    "from": "TagParser.parseCompoundFully(nbt.getAsString())",
+    "to": "TagParser.parseTag(nbt.getAsString())"
+  },
+  {
+    "file": "shared/net/zodiuss/block/custom/AddonDirectionalBlock.java",
+    "from": "protected VoxelShape getOcclusionShape(BlockState state)",
+    "to": "protected VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos)"
+  },
+  {
+    "file": "shared/net/zodiuss/block/custom/AddonDirectionalBlock.java",
+    "from": "super.getOcclusionShape(state)",
+    "to": "super.getOcclusionShape(state, level, pos)"
+  },
+  {
+    "file": "shared/net/zodiuss/block/custom/AddonHitboxBlock.java",
+    "from": "protected VoxelShape getOcclusionShape(BlockState state)",
+    "to": "protected VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos)"
+  },
+  {
+    "file": "shared/net/zodiuss/block/custom/AddonFurnaceBlock.java",
+    "from": "    public AddonFurnaceBlock(BlockBehaviour.Properties properties) {",
+    "to": "    @Override\n    protected com.mojang.serialization.MapCodec<? extends AddonFurnaceBlock> codec() {\n        return simpleCodec(AddonFurnaceBlock::new);\n    }\n\n    public AddonFurnaceBlock(BlockBehaviour.Properties properties) {"
+  },
+  {
+    "file": "shared/net/zodiuss/block/custom/AddonHorizontalFacingBlock.java",
+    "from": "    public AddonHorizontalFacingBlock(BlockBehaviour.Properties properties) {",
+    "to": "    @Override\n    protected com.mojang.serialization.MapCodec<? extends AddonHorizontalFacingBlock> codec() {\n        return simpleCodec(AddonHorizontalFacingBlock::new);\n    }\n\n    public AddonHorizontalFacingBlock(BlockBehaviour.Properties properties) {"
+  },
+  {
+    "file": "shared/net/zodiuss/block/custom/AddonDirectionalBlock.java",
+    "from": "    public AddonDirectionalBlock(BlockBehaviour.Properties properties) {",
+    "to": "    @Override\n    protected com.mojang.serialization.MapCodec<? extends AddonDirectionalBlock> codec() {\n        return com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(instance -> instance.group(\n                propertiesCodec(),\n                net.zodiuss.block.LegacyBlockCodecs.HITBOX.optionalFieldOf(\"hitbox\").forGetter(block -> java.util.Optional.ofNullable(block.definition))\n        ).apply(instance, (properties, hitbox) -> new AddonDirectionalBlock(properties, hitbox.orElse(null))));\n    }\n\n    public AddonDirectionalBlock(BlockBehaviour.Properties properties) {"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonLauncherItem.java",
+    "from": "if (count == 0) {\n            weapon.hurtAndBreak(1, player, hand.asEquipmentSlot());",
+    "to": "if (count == 0) {\n            weapon.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonLauncherItem.java",
+    "from": "weapon.hurtAndBreak(1, player, hand.asEquipmentSlot());\n            if (weapon.isEmpty())",
+    "to": "weapon.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));\n            if (weapon.isEmpty())"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonLauncherItem.java",
+    "from": "    @Override\n    public int getDefaultProjectileRange()",
+    "to": "    @Override\n    public int getEnchantmentValue() {\n        return 1;\n    }\n\n    @Override\n    public int getDefaultProjectileRange()"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonLauncherItem.java",
+    "from": "        player.startUsingItem(hand);",
+    "to": "        if (LegacyItemActions.isOnCooldown(player, player.getItemInHand(hand))) {\n            return net.minecraft.world.InteractionResultHolder.fail(player.getItemInHand(hand));\n        }\n        player.startUsingItem(hand);"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonLauncherItem.java",
+    "from": "            shootProjectiles(serverLevel, player, player.getUsedItemHand(), stack, power);",
+    "to": "            LegacyItemActions.applyCooldown(player, stack);\n            shootProjectiles(serverLevel, player, player.getUsedItemHand(), stack, power);"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonThrowableItem.java",
+    "from": "        ItemStack stack = player.getItemInHand(hand);",
+    "to": "        ItemStack stack = player.getItemInHand(hand);\n        if (LegacyItemActions.isOnCooldown(player, stack)) {\n            return net.minecraft.world.InteractionResultHolder.fail(stack);\n        }"
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonThrowableItem.java",
+    "from": "        AddonProjectileEntity projectileEntity = new AddonProjectileEntity(",
+    "to": "        LegacyItemActions.applyCooldown(player, stack);\n        AddonProjectileEntity projectileEntity = new AddonProjectileEntity("
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonFoodItem.java",
+    "from": "    @Override\n    public ItemStack finishUsingItem(",
+    "to": "    @Override\n    public net.minecraft.world.InteractionResultHolder<ItemStack> use(Level level, net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand) {\n        ItemStack stack = player.getItemInHand(hand);\n        return LegacyItemActions.isOnCooldown(player, stack) ? net.minecraft.world.InteractionResultHolder.fail(stack) : super.use(level, player, hand);\n    }\n\n    @Override\n    public ItemStack finishUsingItem("
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonFoodItem.java",
+    "from": "            ActionTriggerHandler.handleEat(player, consumed);",
+    "to": "            ActionTriggerHandler.handleEat(player, consumed);\n            LegacyItemActions.applyCooldown(player, consumed);"
+  },
+  {
+    "file": "shared/net/zodiuss/block/custom/AddonHitboxBlock.java",
+    "from": "    private final VoxelShape hitbox;",
+    "to": "    private final VoxelShape hitbox;\n    private final BlockHitboxDefinition definition;"
+  },
+  {
+    "file": "shared/net/zodiuss/block/custom/AddonHitboxBlock.java",
+    "from": "        this.hitbox = ",
+    "to": "        this.definition = definition;\n        this.hitbox = "
+  },
+  {
+    "file": "shared/net/zodiuss/block/custom/AddonDirectionalBlock.java",
+    "from": "    private final VoxelShape hitbox;",
+    "to": "    private final VoxelShape hitbox;\n    private final BlockHitboxDefinition definition;"
+  },
+  {
+    "file": "shared/net/zodiuss/block/custom/AddonDirectionalBlock.java",
+    "from": "        this.hitbox = ",
+    "to": "        this.definition = definition;\n        this.hitbox = "
+  },
+  {
+    "file": "shared/net/zodiuss/block/custom/AddonHitboxBlock.java",
+    "from": "    @Override\n    protected VoxelShape getShape(",
+    "to": "    @Override\n    protected com.mojang.serialization.MapCodec<? extends AddonHitboxBlock> codec() {\n        return com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(instance -> instance.group(\n                propertiesCodec(),\n                net.zodiuss.block.LegacyBlockCodecs.HITBOX.fieldOf(\"hitbox\").forGetter(block -> block.definition)\n        ).apply(instance, AddonHitboxBlock::new));\n    }\n\n    @Override\n    protected VoxelShape getShape("
+  },
+  {
+    "file": "shared/net/zodiuss/item/AddonItems.java",
+    "from": "            case FOOD -> definition.actions().has(ActionTrigger.EAT)\n                    ? new AddonFoodItem(properties)\n                    : new Item(properties);",
+    "to": "            case FOOD -> new AddonFoodItem(properties);"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/item/AddonItemComponents.java",
+    "from": "DataComponentPatch.CODEC.parse(REGISTRY_OPS, object)",
+    "to": "DataComponentPatch.CODEC.parse(REGISTRY_OPS, net.zodiuss.additions.internal.dropengine.LegacyComponentFormat.components(object))"
+  },
+  {
+    "file": "shared/net/zodiuss/addon/item/AddonItemStacks.java",
+    "from": "stackJson.add(\"components\", componentsJson);",
+    "to": "stackJson.add(\"components\", net.zodiuss.additions.internal.dropengine.LegacyComponentFormat.components(componentsJson));"
+  },
+  {
+    "file": "shared/net/zodiuss/block/custom/AddonCraftingTableBlock.java",
+    "from": "    public AddonCraftingTableBlock(BlockBehaviour.Properties properties) {",
+    "to": "    @Override\n    public com.mojang.serialization.MapCodec<? extends AddonCraftingTableBlock> codec() {\n        return simpleCodec(AddonCraftingTableBlock::new);\n    }\n\n    public AddonCraftingTableBlock(BlockBehaviour.Properties properties) {"
+  }
+]

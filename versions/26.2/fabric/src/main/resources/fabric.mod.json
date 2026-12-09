@@ -1,0 +1,37 @@
+{
+	"schemaVersion": 1,
+	"id": "additions",
+	"version": "${version}",
+	"name": "Additions",
+	"description": "Easily add new items, blocks, recipes, structures, and creative tabs",
+	"authors": [
+		"zodiuss"
+	],
+	"contact": {
+		"homepage": "https://github.com/zodiuss/additions",
+		"sources": "https://github.com/zodiuss/additions"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/additions/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"net.zodiuss.fabric.AdditionsFabric"
+		],
+		"client": [
+			"net.zodiuss.AdditionsClient"
+		],
+		"fabric-datagen": [
+			"net.zodiuss.AdditionsDataGenerator"
+		]
+	},
+	"mixins": [
+		"additions.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.19.3",
+		"minecraft": "~26.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
